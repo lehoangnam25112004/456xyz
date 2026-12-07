@@ -22,7 +22,13 @@ public class Equipment
     [Display(Name = "Hãng sản xuất")]
     public string Manufacturer { get; set; } = string.Empty;
 
-    [Range(typeof(decimal), "0", "9999999999999999.99", ErrorMessage = "Đơn giá phải từ 0 trở lên.")]
+    [Range(
+        typeof(decimal),
+        "0",
+        "9999999999999999.99",
+        ErrorMessage = "Đơn giá phải từ 0 trở lên.",
+        ParseLimitsInInvariantCulture = true,
+        ConvertValueInInvariantCulture = true)]
     [Display(Name = "Đơn giá")]
     public decimal UnitPrice { get; set; }
 

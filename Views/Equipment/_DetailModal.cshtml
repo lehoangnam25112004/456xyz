@@ -1,0 +1,34 @@
+@model EquipmentDetailViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="equipmentDetailTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="equipmentDetailTitle">Chi tiết thiết bị</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Mã thiết bị</dt>
+                    <dd class="col-sm-8">@Model.Code</dd>
+                    <dt class="col-sm-4">Tên thiết bị</dt>
+                    <dd class="col-sm-8">@Model.Name</dd>
+                    <dt class="col-sm-4">Hãng sản xuất</dt>
+                    <dd class="col-sm-8">@Model.Manufacturer</dd>
+                    <dt class="col-sm-4">Đơn giá</dt>
+                    <dd class="col-sm-8">@Model.UnitPrice.ToString("N2") ₫</dd>
+                    <dt class="col-sm-4">Số lượng tồn</dt>
+                    <dd class="col-sm-8">@Model.StockQuantity</dd>
+                    <dt class="col-sm-4">Kho chứa</dt>
+                    <dd class="col-sm-8">
+                        @Model.WarehouseName <span class="text-muted">(@Model.WarehouseCode)</span><br />
+                        <span class="text-muted">@Model.WarehouseLocation</span>
+                    </dd>
+                </dl>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>

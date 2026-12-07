@@ -1,0 +1,86 @@
+@model WarehouseListViewModel
+
+<div class="table-responsive" data-current-page="@Model.CurrentPage">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th scope="col">Mã kho</th>
+                <th scope="col">Tên kho</th>
+                <th scope="col">Địa điểm</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col">Số thiết bị</th>
+                <th scope="col" class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">Không tìm thấy kho chứa phù hợp.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var warehouse in Model.Items)
+                {
+                    <tr>
+                        <td>@warehouse.Code</td>
+                        <td>@warehouse.Name</td>
+                        <td>@warehouse.Location</td>
+                        <td>
+                            @if (warehouse.IsActive)
+                            {
+                                <span class="badge text-bg-success">Đang hoạt động</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-secondary">Ngừng hoạt động</span>
+                            }
+                        </td>
+                        <td>@warehouse.EquipmentCount</td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Thao tác với kho @warehouse.Code">
+                                <a class="btn btn-outline-secondary"
+                                   href="@Url.Action("Details", "Warehouse", new { id = warehouse.Id })"
+                                   data-modal-url="@Url.Action("Details", "Warehouse", new { id = warehouse.Id })">Chi tiết</a>
+                                <a class="btn btn-outline-primary"
+                                   href="@Url.Action("Edit", "Warehouse", new { id = warehouse.Id })"
+                                   data-modal-url="@Url.Action("Edit", "Warehouse", new { id = warehouse.Id })">Sửa</a>
+                                <a class="btn btn-outline-danger"
+                                   href="@Url.Action("Delete", "Warehouse", new { id = warehouse.Id })"
+                                   data-modal-url="@Url.Action("Delete", "Warehouse", new { id = warehouse.Id })">Xóa</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <small class="text-muted">Tổng số: @Model.TotalItems</small>
+    <nav aria-label="Phân trang kho chứa">
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : string.Empty)">
+                <a class="page-link"
+                   href="@Url.Action("Table", "Warehouse", new { searchTerm = Model.SearchTerm, page = Model.CurrentPage - 1 })"
+                   data-page="@(Model.CurrentPage - 1)" aria-label="Trang trước">Trang trước</a>
+            </li>
+            @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+            {
+                <li class="page-item @(pageNumber == Model.CurrentPage ? "active" : string.Empty)"
+                    aria-current="@(pageNumber == Model.CurrentPage ? "page" : null)">
+                    <a class="page-link"
+                       href="@Url.Action("Table", "Warehouse", new { searchTerm = Model.SearchTerm, page = pageNumber })"
+                       data-page="@pageNumber">@pageNumber</a>
+                </li>
+            }
+            <li class="page-item @(Model.CurrentPage >= Model.TotalPages ? "disabled" : string.Empty)">
+                <a class="page-link"
+                   href="@Url.Action("Table", "Warehouse", new { searchTerm = Model.SearchTerm, page = Model.CurrentPage + 1 })"
+                   data-page="@(Model.CurrentPage + 1)" aria-label="Trang sau">Trang sau</a>
+            </li>
+        </ul>
+    </nav>
+</div>

@@ -1,0 +1,29 @@
+@model WarehouseDetailViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="warehouseDetailTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="warehouseDetailTitle">Chi tiết kho chứa</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Mã kho</dt>
+                    <dd class="col-sm-8">@Model.Code</dd>
+                    <dt class="col-sm-4">Tên kho</dt>
+                    <dd class="col-sm-8">@Model.Name</dd>
+                    <dt class="col-sm-4">Địa điểm</dt>
+                    <dd class="col-sm-8">@Model.Location</dd>
+                    <dt class="col-sm-4">Trạng thái</dt>
+                    <dd class="col-sm-8">@(Model.IsActive ? "Đang hoạt động" : "Ngừng hoạt động")</dd>
+                    <dt class="col-sm-4">Số thiết bị</dt>
+                    <dd class="col-sm-8">@Model.EquipmentCount</dd>
+                </dl>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>

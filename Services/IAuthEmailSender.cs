@@ -1,0 +1,6 @@
+namespace _456xyz.Services;
+
+public interface IAuthEmailSender
+{
+    Task<bool> SendAsync(string recipient, string subject, string htmlBody, string authenticationUrl);
+}

@@ -1,5 +1,6 @@
 using _456xyz.Data;
 using _456xyz.Models;
+using _456xyz.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -27,6 +28,9 @@ builder.Services
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
+
+builder.Services.AddScoped<IAuthEmailSender, SmtpEmailSender>();
+builder.Services.AddSingleton<AppBaseUrlResolver>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {

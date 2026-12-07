@@ -209,6 +209,157 @@ namespace _456xyz.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("_456xyz.Models.Equipment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Manufacturer")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("StockQuantity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("WarehouseId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("WarehouseId");
+
+                    b.ToTable("Equipment", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "EQ-LAP-001",
+                            Manufacturer = "Lenovo",
+                            Name = "ThinkPad E14",
+                            StockQuantity = 12,
+                            UnitPrice = 21990000m,
+                            WarehouseId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "EQ-MON-001",
+                            Manufacturer = "Dell",
+                            Name = "UltraSharp U2424H",
+                            StockQuantity = 8,
+                            UnitPrice = 6790000m,
+                            WarehouseId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "EQ-PRN-001",
+                            Manufacturer = "HP",
+                            Name = "LaserJet Pro M404dn",
+                            StockQuantity = 5,
+                            UnitPrice = 7290000m,
+                            WarehouseId = 2
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "EQ-NET-001",
+                            Manufacturer = "Cisco",
+                            Name = "Catalyst 1000",
+                            StockQuantity = 3,
+                            UnitPrice = 15900000m,
+                            WarehouseId = 2
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Code = "EQ-KEY-001",
+                            Manufacturer = "Logitech",
+                            Name = "MX Keys",
+                            StockQuantity = 10,
+                            UnitPrice = 2690000m,
+                            WarehouseId = 3
+                        });
+                });
+
+            modelBuilder.Entity("_456xyz.Models.Warehouse", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("Warehouses", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "WH-HN-01",
+                            IsActive = true,
+                            Location = "Cầu Giấy, Hà Nội",
+                            Name = "Kho thiết bị Hà Nội"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "WH-HCM-01",
+                            IsActive = true,
+                            Location = "Thủ Đức, TP. Hồ Chí Minh",
+                            Name = "Kho thiết bị TP. Hồ Chí Minh"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "WH-DN-01",
+                            IsActive = false,
+                            Location = "Hải Châu, Đà Nẵng",
+                            Name = "Kho thiết bị Đà Nẵng"
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -258,6 +409,22 @@ namespace _456xyz.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("_456xyz.Models.Equipment", b =>
+                {
+                    b.HasOne("_456xyz.Models.Warehouse", "Warehouse")
+                        .WithMany("Equipment")
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Warehouse");
+                });
+
+            modelBuilder.Entity("_456xyz.Models.Warehouse", b =>
+                {
+                    b.Navigation("Equipment");
                 });
 #pragma warning restore 612, 618
         }

@@ -16,6 +16,7 @@
         var canViewHome = await PermissionService.IsAllowedAsync(User, "Home", "Index");
         var canViewWarehouses = await PermissionService.IsAllowedAsync(User, "Warehouse", "Index");
         var canViewEquipment = await PermissionService.IsAllowedAsync(User, "Equipment", "Index");
+        var canImport = await PermissionService.IsAllowedAsync(User, "Import", "Index");
         var canViewUsers = await PermissionService.IsAllowedAsync(User, "User", "Index");
         var canViewRoles = await PermissionService.IsAllowedAsync(User, "Role", "Index");
     }
@@ -47,6 +48,12 @@
                             {
                                 <li class="nav-item">
                                     <a class="nav-link text-dark" asp-controller="Equipment" asp-action="Index">Thiết bị</a>
+                                </li>
+                            }
+                            @if (canImport)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Import" asp-action="Index">Nhập Excel</a>
                                 </li>
                             }
                             @if (canViewUsers)

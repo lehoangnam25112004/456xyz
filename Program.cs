@@ -12,6 +12,8 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.AddSingleton<ControllerActionCatalog>();
 builder.Services.AddScoped<RolePermissionService>();
 builder.Services.AddScoped<RolePermissionAuthorizationFilter>();
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<ExcelImportService>();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");

@@ -1,0 +1,152 @@
+@using _456xyz.Services
+@model ImportPageViewModel
+@{
+    ViewData["Title"] = "Nhập dữ liệu từ Excel";
+}
+
+<section>
+    <div class="mb-3">
+        <h1 class="h2 mb-1">Nhập dữ liệu từ Excel</h1>
+        <p class="text-muted mb-0">
+            Chỉ nhận tệp .xlsx, tối đa 5 MB và 2.000 dòng. Tệp được kiểm tra và xem trước trước khi ghi vào cơ sở dữ liệu.
+        </p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+    {
+        <div class="alert alert-success" role="status">@Model.SuccessMessage</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+    }
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h2 class="h5">1. Chọn dữ liệu và tải tệp Excel</h2>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <a class="btn btn-outline-secondary"
+                   asp-action="Template" asp-route-entity="@ImportEntityNames.Equipment">
+                    Tải mẫu thiết bị
+                </a>
+                <a class="btn btn-outline-secondary"
+                   asp-action="Template" asp-route-entity="@ImportEntityNames.Warehouse">
+                    Tải mẫu kho chứa
+                </a>
+            </div>
+
+            <form asp-action="Preview" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label for="import-entity" class="form-label">Loại dữ liệu</label>
+                        <select id="import-entity" name="entity" class="form-select">
+                            <option value="@ImportEntityNames.Equipment"
+                                    selected="@(Model.Entity == ImportEntityNames.Equipment ? "selected" : null)">Thiết bị</option>
+                            <option value="@ImportEntityNames.Warehouse"
+                                    selected="@(Model.Entity == ImportEntityNames.Warehouse ? "selected" : null)">Kho chứa</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="import-file" class="form-label">Tệp .xlsx</label>
+                        <input id="import-file" name="file" type="file" accept=".xlsx"
+                               class="form-control" required />
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary">Kiểm tra và xem trước</button>
+                    </div>
+                </div>
+            </form>
+
+            <p class="small text-muted mt-3 mb-0">
+                Thiết bị cần tham chiếu mã kho đã tồn tại. Khi nhập nhiều kho và thiết bị, hãy nhập kho trước.
+            </p>
+        </div>
+    </div>
+
+    @if (Model.Preview is not null)
+    {
+        var preview = Model.Preview;
+        <section aria-labelledby="preview-title">
+            <h2 id="preview-title" class="h5">2. Xem trước dữ liệu</h2>
+            <div class="d-flex flex-wrap gap-3 mb-3">
+                <span class="badge text-bg-primary">Tổng dòng: @preview.TotalRows</span>
+                <span class="badge text-bg-success">Hợp lệ: @preview.ValidRows</span>
+                <span class="badge text-bg-danger">Có lỗi: @preview.ErrorRows</span>
+                <span class="badge text-bg-warning">Trùng mã hiện có: @preview.ExistingDuplicates</span>
+            </div>
+
+            @if (preview.ErrorRows > 0)
+            {
+                <div class="alert alert-danger">
+                    Hãy sửa các dòng lỗi trong tệp rồi tải lên lại. Không có dữ liệu nào được ghi khi còn lỗi.
+                </div>
+            }
+            else if (preview.ExistingDuplicates > 0)
+            {
+                <div class="alert alert-warning">
+                    Chọn bổ sung để bỏ qua mã đã có, hoặc ghi đè để cập nhật bản ghi hiện tại theo mã.
+                </div>
+            }
+
+            <div class="table-responsive mb-3">
+                <table class="table table-sm table-striped align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Dòng</th>
+                            <th scope="col">Mã</th>
+                            <th scope="col">Tên</th>
+                            <th scope="col">Thông tin</th>
+                            <th scope="col">Kết quả kiểm tra</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in preview.Rows)
+                        {
+                            <tr class="@(row.IsValid ? string.Empty : "table-danger")">
+                                <td>@row.RowNumber</td>
+                                <td>@row.Code</td>
+                                <td>@row.Name</td>
+                                <td>@row.Details</td>
+                                <td>
+                                    @if (!row.IsValid)
+                                    {
+                                        <span class="text-danger">@row.ErrorMessage</span>
+                                    }
+                                    else if (row.IsDuplicate)
+                                    {
+                                        <span class="text-warning-emphasis">Trùng mã đang có</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-success">Hợp lệ</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (preview.CanConfirm)
+            {
+                <form asp-action="Confirm" method="post" class="d-flex flex-wrap gap-2">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="entity" value="@preview.Entity" />
+                    <input type="hidden" name="token" value="@preview.Token" />
+                    <button type="submit" name="mode" value="@ExcelImportMode.Append"
+                            class="btn btn-outline-primary">
+                        Bổ sung dữ liệu (bỏ qua mã trùng)
+                    </button>
+                    <button type="submit" name="mode" value="@ExcelImportMode.Overwrite"
+                            class="btn btn-danger">
+                        Ghi đè dữ liệu trùng mã
+                    </button>
+                </form>
+                <p class="small text-muted mt-2 mb-0">
+                    Lựa chọn chỉ áp dụng sau khi xác nhận; toàn bộ lần nhập được ghi trong một giao dịch.
+                </p>
+            }
+        </section>
+    }
+</section>

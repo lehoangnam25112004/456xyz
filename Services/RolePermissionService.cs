@@ -105,6 +105,7 @@ public sealed class RolePermissionService(
             ("Home", "Index" or "Privacy" or "Error") => true,
             ("Warehouse", "Index" or "Table" or "Create" or "Details" or "Edit" or "Delete" or "DeleteConfirmed") => true,
             ("Equipment", "Index" or "Table" or "Create" or "Details" or "Edit" or "Delete" or "DeleteConfirmed") => true,
+            ("Import", "Index" or "Template" or "Preview" or "Confirm") => true,
             ("Account", "Logout") => true,
             _ => false
         };

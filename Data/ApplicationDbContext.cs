@@ -11,9 +11,27 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
     public DbSet<Equipment> Equipment => Set<Equipment>();
 
+    public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<RolePermission>(entity =>
+        {
+            entity.ToTable("RolePermissions");
+            entity.HasIndex(permission => new
+            {
+                permission.RoleId,
+                permission.ControllerName,
+                permission.ActionName
+            }).IsUnique();
+            entity.HasOne(permission => permission.Role)
+                .WithMany()
+                .HasForeignKey(permission => permission.RoleId)
+                .OnDelete(DeleteBehavior.Cascade)
+                .IsRequired();
+        });
 
         modelBuilder.Entity<Warehouse>(entity =>
         {

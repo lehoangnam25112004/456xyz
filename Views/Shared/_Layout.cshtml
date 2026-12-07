@@ -1,4 +1,6 @@
-﻿<!DOCTYPE html>
+﻿@using _456xyz.Services
+@inject RolePermissionService PermissionService
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
@@ -10,6 +12,13 @@
     <link rel="stylesheet" href="~/_456xyz.styles.css" asp-append-version="true" />
 </head>
 <body>
+    @{
+        var canViewHome = await PermissionService.IsAllowedAsync(User, "Home", "Index");
+        var canViewWarehouses = await PermissionService.IsAllowedAsync(User, "Warehouse", "Index");
+        var canViewEquipment = await PermissionService.IsAllowedAsync(User, "Equipment", "Index");
+        var canViewUsers = await PermissionService.IsAllowedAsync(User, "User", "Index");
+        var canViewRoles = await PermissionService.IsAllowedAsync(User, "Role", "Index");
+    }
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
@@ -20,22 +29,34 @@
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Tổng quan</a>
-                        </li>
-                        @if (User.Identity?.IsAuthenticated == true)
+                        @if (canViewHome)
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Warehouse" asp-action="Index">Kho chứa</a>
+                                <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Tổng quan</a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Equipment" asp-action="Index">Thiết bị</a>
-                            </li>
-                            @if (User.IsInRole("Admin"))
+                        }
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            @if (canViewWarehouses)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Warehouse" asp-action="Index">Kho chứa</a>
+                                </li>
+                            }
+                            @if (canViewEquipment)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Equipment" asp-action="Index">Thiết bị</a>
+                                </li>
+                            }
+                            @if (canViewUsers)
                             {
                                 <li class="nav-item">
                                     <a class="nav-link text-dark" asp-controller="User" asp-action="Index">Người dùng</a>
                                 </li>
+                            }
+                            @if (canViewRoles)
+                            {
                                 <li class="nav-item">
                                     <a class="nav-link text-dark" asp-controller="Role" asp-action="Index">Vai trò</a>
                                 </li>

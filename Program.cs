@@ -7,7 +7,11 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.AddService<RolePermissionAuthorizationFilter>());
+builder.Services.AddSingleton<ControllerActionCatalog>();
+builder.Services.AddScoped<RolePermissionService>();
+builder.Services.AddScoped<RolePermissionAuthorizationFilter>();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
@@ -47,6 +51,9 @@ await using (var scope = app.Services.CreateAsyncScope())
     await IdentitySeeder.SeedAsync(
         scope.ServiceProvider,
         app.Configuration);
+    await scope.ServiceProvider
+        .GetRequiredService<RolePermissionService>()
+        .InitializeAsync();
 }
 
 // Configure the HTTP request pipeline.

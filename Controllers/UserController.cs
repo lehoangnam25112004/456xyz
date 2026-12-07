@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace _456xyz.Controllers;
 
-[Authorize(Roles = "Admin")]
+[Authorize]
 public class UserController(
     ApplicationDbContext dbContext,
     UserManager<ApplicationUser> userManager,
@@ -95,6 +95,18 @@ public class UserController(
         if (!ModelState.IsValid)
         {
             return ValidationFailure();
+        }
+
+        if (desiredRoles.Contains("Admin", StringComparer.OrdinalIgnoreCase))
+        {
+            var currentUserId = userManager.GetUserId(User);
+            var currentUser = currentUserId is null
+                ? null
+                : await userManager.FindByIdAsync(currentUserId);
+            if (currentUser is null || !await userManager.IsInRoleAsync(currentUser, "Admin"))
+            {
+                return RequestFailure("Chỉ Admin hiện tại mới được gán vai trò Admin.");
+            }
         }
 
         var currentRoles = await userManager.GetRolesAsync(user);

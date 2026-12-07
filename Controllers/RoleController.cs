@@ -1,4 +1,5 @@
 using _456xyz.Data;
+using _456xyz.Services;
 using _456xyz.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -7,10 +8,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace _456xyz.Controllers;
 
-[Authorize(Roles = "Admin")]
+[Authorize]
 public class RoleController(
     ApplicationDbContext dbContext,
-    RoleManager<IdentityRole> roleManager) : Controller
+    RoleManager<IdentityRole> roleManager,
+    ControllerActionCatalog actionCatalog,
+    RolePermissionService permissionService) : Controller
 {
     private const int PageSize = 10;
 
@@ -48,14 +51,106 @@ public class RoleController(
             return ValidationFailure();
         }
 
-        var result = await roleManager.CreateAsync(new IdentityRole(model.Name));
+        var role = new IdentityRole(model.Name);
+        await using var transaction = await dbContext.Database.BeginTransactionAsync();
+        var result = await roleManager.CreateAsync(role);
         if (!result.Succeeded)
         {
+            await transaction.RollbackAsync();
             AddIdentityErrors(result);
             return ValidationFailure("Không thể tạo vai trò.");
         }
 
+        await permissionService.EnsureRolePermissionsAsync(role);
+        await transaction.CommitAsync();
         return Ok(new { message = "Đã tạo vai trò." });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Permissions(string id)
+    {
+        var role = await roleManager.FindByIdAsync(id);
+        if (role is null)
+        {
+            return NotFound();
+        }
+
+        await permissionService.EnsureRolePermissionsAsync(role);
+        var allowedKeys = await dbContext.RolePermissions
+            .AsNoTracking()
+            .Where(permission => permission.RoleId == role.Id && permission.IsAllowed)
+            .Select(permission => permission.ControllerName + ":" + permission.ActionName)
+            .ToHashSetAsync();
+        var groups = actionCatalog.GetActions()
+            .GroupBy(action => action.ControllerName)
+            .Select(group => new RolePermissionGroupViewModel
+            {
+                ControllerName = group.Key,
+                Actions = group.Select(action => new RolePermissionActionViewModel
+                {
+                    Key = action.Key,
+                    ActionName = action.ActionName,
+                    IsAllowed = allowedKeys.Contains(action.Key)
+                }).ToList()
+            })
+            .ToList();
+
+        return PartialView("_PermissionsModal", new RolePermissionViewModel
+        {
+            RoleId = role.Id,
+            RoleName = role.Name!,
+            IsAdminRole = string.Equals(role.Name, "Admin", StringComparison.OrdinalIgnoreCase),
+            Groups = groups
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdatePermissions(UpdateRolePermissionsViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return ValidationFailure();
+        }
+
+        var role = await roleManager.FindByIdAsync(model.RoleId);
+        if (role is null)
+        {
+            return NotFound();
+        }
+
+        if (string.Equals(role.Name, "Admin", StringComparison.OrdinalIgnoreCase))
+        {
+            return RequestFailure("Vai trò Admin luôn có toàn quyền và không thể thay đổi.");
+        }
+
+        var knownActions = actionCatalog.GetActions()
+            .ToDictionary(action => action.Key, StringComparer.Ordinal);
+        var selectedKeys = model.SelectedActions
+            .Distinct(StringComparer.Ordinal)
+            .ToHashSet(StringComparer.Ordinal);
+        if (selectedKeys.Any(key => !knownActions.ContainsKey(key)))
+        {
+            ModelState.AddModelError(
+                nameof(model.SelectedActions),
+                "Danh sách chức năng chứa hành động không hợp lệ.");
+            return ValidationFailure("Không thể cập nhật quyền.");
+        }
+
+        await using var transaction = await dbContext.Database.BeginTransactionAsync();
+        await permissionService.EnsureRolePermissionsAsync(role);
+        var permissions = await dbContext.RolePermissions
+            .Where(permission => permission.RoleId == role.Id)
+            .ToListAsync();
+        foreach (var permission in permissions)
+        {
+            permission.IsAllowed = selectedKeys.Contains(
+                $"{permission.ControllerName}:{permission.ActionName}");
+        }
+
+        await dbContext.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return Ok(new { message = "Đã cập nhật quyền cho vai trò." });
     }
 
     [HttpGet]
